@@ -7,6 +7,7 @@ html = urllib.request.urlopen(urllib.request.Request(PAGE, headers=UA), timeout=
 links = re.findall(r'href="([^"]+\.xlsx?)"', html, re.I)
 if not links: sys.exit("Fant ingen xlsx-lenke på " + PAGE)
 url = urllib.parse.urljoin(PAGE, links[0].replace("&amp;", "&"))
+url = urllib.parse.quote(url, safe=":/%?&=#+@")  # mellomrom i filnavn
 print("Laster ned", url, file=sys.stderr)
 data = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read()
 open(sys.argv[1], "wb").write(data)
