@@ -2,11 +2,15 @@ name: Oppdater terminliste og vær
 
 on:
   schedule:
-    - cron: "15 3 * * *"   # hver natt ca. kl. 04 norsk tid
+    - cron: "7 * * * *"   # hver time, 7 minutter over
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
 
 jobs:
   update:
@@ -17,14 +21,16 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install openpyxl==3.1.5
-      - name: Hent nyeste xlsx og lag schedule.json
+      - name: Hent nyeste xlsx fra klubbsiden
         run: |
           python3 scripts/fetch_xlsx.py /tmp/kalender.xlsx
           python3 scripts/parse_xlsx.py /tmp/kalender.xlsx > /tmp/schedule.json
           python3 -c "import json;d=json.load(open('/tmp/schedule.json'));assert len(d['events'])>20, 'for få hendelser'"
-          cp /tmp/schedule.json schedule.json
-      - name: Lagre reservevarsel fra Yr
-        run: python3 scripts/fetch_weather.py weather.json || echo "Fikk ikke hentet vær, beholder gammel fil"
+          python3 scripts/update_if_changed.py /tmp/schedule.json schedule.json
+      - name: Lagre reservevarsel fra Yr (én gang i døgnet)
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%H)" != "03" ]; then echo "Hopper over, gjøres kl. 03 UTC"; exit 0; fi
+          python3 scripts/fetch_weather.py weather.json || echo "Fikk ikke hentet vær, beholder gammel fil"
       - name: Lagre endringer (GitHub Pages publiserer automatisk)
         run: |
           git config user.name "github-actions"
