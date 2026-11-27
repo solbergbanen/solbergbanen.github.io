@@ -396,7 +396,8 @@ function setScene(t,isNow){
  const sx=-Math.sin(az),sz=Math.cos(az);const e=Math.max(el,3)*Math.PI/180;
  S.sun.position.set(-20+sx*Math.cos(e)*300,Math.sin(e)*300,sz*Math.cos(e)*300);
  if(day<.15){S.sun.color.set(0x9fb4d8);S.sun.intensity=.07;S.sun.position.set(-120,220,80)}else S.sun.color.set(day<.6?0xffd2a0:0xffffff);
- const lightsOn=day<.55;
+ const oh=oslo(isNow?new Date():date).h;
+ const lightsOn=day<.55&&oh>=8&&oh<23; // lysmastene er slukket 23–08
  for(const l of S.lamps)l.material.emissiveIntensity=lightsOn?2.2:0;
  for(const s of S.spots)s.intensity=lightsOn?1.6:0;
  const p=t[6]||0,falls=k.snow||k.sleet||k.rain;
