@@ -73,6 +73,7 @@ h3{font:800 26px Archivo,sans-serif;margin:30px 0 8px}
 .pub .det{font-size:18px;font-weight:600}
 .pub .today{font-size:15px}
 .pub .today b{display:block;font-weight:700;margin-bottom:4px}
+.pub .tr{margin-bottom:6px}
 .pub .slot{display:inline-block;font:700 15px Archivo,sans-serif;white-space:nowrap;border:1.5px solid currentColor;border-radius:8px;padding:2px 8px;margin:0 6px 6px 0}
 .pub .slot.past{opacity:.45;text-decoration:line-through}
 .pubweek{border-top:2px solid var(--gold)}
@@ -86,7 +87,15 @@ h3{font:800 26px Archivo,sans-serif;margin:30px 0 8px}
 .pwh{display:grid;grid-template-columns:8.5em minmax(0,1fr) minmax(0,1fr);gap:10px;color:var(--soft);font-size:14px;font-weight:600;padding:4px 0}
 @media(max-width:600px){.pub{grid-template-columns:minmax(0,1fr)}.pw,.pwh{grid-template-columns:5.6em minmax(0,1fr) minmax(0,1fr);gap:8px}.pw .s{font-size:14px;padding:2px 6px}}
 footer{border-top:1px solid var(--line);padding:16px 0 36px;color:var(--soft);font-size:14px}
-@media(max-width:600px){.rinks{grid-template-columns:minmax(0,1fr)}.day{grid-template-columns:5.2em 36px minmax(0,1fr) 4.6em;gap:8px}.day .d{display:none}.day .pr{grid-column:3;grid-row:1;text-align:left}.wx svg{width:48px;height:48px}.hint{display:none}.lbl{font-size:13px}}
+@media(max-width:600px){
+.top{padding:10px 16px}.top a.btn{min-height:40px;padding:0 12px;font-size:15px}
+.pub{padding:14px 16px 12px;gap:4px}.pub .big{font-size:clamp(30px,9vw,40px);margin:2px 0 4px}.pub .det{font-size:16px}
+.pub .today{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;margin-top:6px}.pub .today b{font-size:14px;margin-bottom:2px}.pub .slot{font-size:14px;padding:1px 6px;margin:0 4px 4px 0}
+.hero{height:min(520px,72svh)}
+.wx{left:10px;top:10px;padding:8px 12px;gap:0 10px;border-radius:12px}.wx svg{width:40px;height:40px}.wx .temp{font-size:34px}.wx .desc{font-size:14px}.wx .meta{font-size:12px;margin-top:2px}.wx .when{display:none}
+.hours{padding:8px 10px 10px;gap:5px}.hr{width:52px;min-height:84px;font-size:12px}.hr b{font-size:16px}.hr svg{width:26px;height:26px}
+h3{font-size:22px;margin:24px 0 6px}
+.rinks{grid-template-columns:minmax(0,1fr)}.day{grid-template-columns:5.2em 36px minmax(0,1fr) 4.6em;gap:8px}.day .d{display:none}.day .pr{grid-column:3;grid-row:1;text-align:left}.hint{display:none}.lbl{font-size:13px}}
 </style>
 </head>
 <body>
@@ -101,7 +110,7 @@ footer{border-top:1px solid var(--line);padding:16px 0 36px;color:var(--soft);fo
 <canvas id="cv"></canvas>
 <div class="nogl" id="nogl">3D-modellen kunne ikke vises i denne nettleseren.</div>
 <div class="wx" id="wx" aria-live="polite"><span id="wxIcon"></span><div class="temp" id="wxTemp">…</div><div class="desc" id="wxDesc">Henter vær</div><div class="meta" id="wxMeta"></div><div class="when" id="wxWhen"></div></div>
-<div class="hint">Dra for å snu, klyp eller rull for å zoome</div>
+<div class="hint" id="hint">Dra for å snu, klyp eller rull for å zoome</div>
 <div class="lbl" id="lblBig"><i></i>Solbergbanen</div>
 <div class="lbl" id="lblSmall"><i></i>Lissos</div>
 <div class="hours" id="hours" role="group" aria-label="Velg time"></div>
@@ -144,6 +153,7 @@ const WDL=["søndag","mandag","tirsdag","onsdag","torsdag","fredag","lørdag"];
 const MON=["jan","feb","mar","apr","mai","jun","jul","aug","sep","okt","nov","des"];
 const dObj=iso=>{const [y,m,d]=iso.split("-").map(Number);return new Date(y,m-1,d)};
 const addDays=(iso,n)=>{const d=dObj(iso);d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const shortLabel=iso=>{const t=oslo(new Date()).date;if(iso===t)return "I dag";if(iso===addDays(t,1))return "I morgen";const d=dObj(iso);return `${WDL[d.getDay()].slice(0,3)[0].toUpperCase()+WDL[d.getDay()].slice(1,3)} ${d.getDate()}. ${MON[d.getMonth()]}`};
 const dayLabel=iso=>{const t=oslo(new Date()).date;if(iso===t)return "I dag";if(iso===addDays(t,1))return "I morgen";const d=dObj(iso);return `${WDL[d.getDay()][0].toUpperCase()+WDL[d.getDay()].slice(1)} ${d.getDate()}. ${MON[d.getMonth()]}`};
 
 /* ---------- solhøyde ---------- */
@@ -199,6 +209,8 @@ function build(){
  const cam=new THREE.PerspectiveCamera(40,1,1,2000);cam.position.set(72,58,96);
  const ctl=new THREE.OrbitControls(cam,cv);ctl.target.set(-18,0,6);ctl.enableDamping=true;ctl.maxPolarAngle=1.38;ctl.minDistance=35;ctl.maxDistance=330;ctl.autoRotate=!RM;ctl.autoRotateSpeed=0.35;ctl.enablePan=false;
  ctl.addEventListener("start",()=>ctl.autoRotate=false);
+ // på telefon: loddrett sveip skal rulle siden, vannrett sveip snur modellen
+ if(matchMedia("(pointer:coarse)").matches){cv.style.touchAction="pan-y";cv.addEventListener("pointercancel",e=>cv.ownerDocument.dispatchEvent(new PointerEvent("pointerup",{pointerId:e.pointerId,pointerType:e.pointerType})))}
  const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.9},o));
  const add=(g,m,x,y,z,cast=true,recv=true)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=recv;scene.add(o);return o};
  // bakke
@@ -357,12 +369,12 @@ function build(){
  const pmat=new THREE.PointsMaterial({color:0xffffff,size:.45,transparent:true,opacity:.9,depthWrite:false});
  const prec=new THREE.Points(pgm,pmat);prec.visible=false;scene.add(prec);
  Object.assign(S,{ok:true,R,scene,cam,ctl,hemi,sun,lamps,spots,prec,pmat,pos,pgm,RK,setMode,hero,cv,w:{speed:0,vx:0,vz:0}});
- const ro=new ResizeObserver(()=>{const W=hero.clientWidth,H=hero.clientHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()});ro.observe(hero);
+ const ro=new ResizeObserver(()=>{const W=hero.clientWidth,H=hero.clientHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.fov=cam.aspect<1.2?Math.min(75,40*(1.2/cam.aspect)**.7):40;cam.updateProjectionMatrix()});ro.observe(hero);
  // stopp tegning når helten er utenfor skjermen
  S.visible=true;new IntersectionObserver(e=>S.visible=e[0].isIntersecting).observe(hero);
  let last=performance.now();
  const lb=$("lblBig"),ls=$("lblSmall"),v=new THREE.Vector3();
- function place(el,x,y,z){v.set(x,y,z).project(cam);const W=hero.clientWidth,H=hero.clientHeight;if(v.z>1){el.style.display="none";return}el.style.display="";el.style.transform=`translate(${(v.x+1)/2*W}px,${(1-v.y)/2*H}px) translate(-50%,-100%)`}
+ function place(el,x,y,z){v.set(x,y,z).project(cam);const W=hero.clientWidth,H=hero.clientHeight;if(v.z>1){el.style.display="none";return}el.style.display="";const hw=el.offsetWidth/2+6;const px=Math.min(Math.max((v.x+1)/2*W,hw),W-hw),py=Math.max((1-v.y)/2*H,el.offsetHeight+8);el.style.transform=`translate(${px}px,${py}px) translate(-50%,-100%)`}
  (function loop(t){requestAnimationFrame(loop);if(!S.visible)return;const dt=Math.min(.05,(t-last)/1000);last=t;ctl.update();
   if(prec.visible){const a=S.pos,{speed,vx,vz}=S.w;for(let i=0;i<PN;i++){a[i*3+1]-=speed*dt;a[i*3]+=vx*dt;a[i*3+2]+=vz*dt;if(a[i*3+1]<0){a[i*3+1]=90;}if(a[i*3]>140)a[i*3]-=320;if(a[i*3]<-180)a[i*3]+=320;if(a[i*3+2]>160)a[i*3+2]-=320;if(a[i*3+2]<-160)a[i*3+2]+=320}S.pgm.attributes.position.needsUpdate=true}
   for(const k in RK)tick(RK[k],dt*(RM?.3:1),t/1000);
@@ -398,7 +410,7 @@ function setScene(t,isNow){
   const e=EV.find(e=>e.rink===rk&&e.date===o.date&&e.start&&e.start<=o.hm&&o.hm<(e.end||e.start));
   const mode=e&&["Kamp","Trening","Publikum","Isprep","Annet"].includes(e.category)?e.category:null;
   S.setMode(S.RK[rk],mode,mode?rk+e.date+e.start+mode:"none");
-  const el=$(id);el.innerHTML=`<i style="background:${mode?CATC[mode]:"#6c737a"}"></i>${esc(rk)}${mode?" · "+esc(mode==="Annet"?(e.title.length<22?e.title:"Skole/annet"):CATN[mode]):" · ledig"}`;
+  const el=$(id);el.innerHTML=`<i style="background:${mode?CATC[mode]:"#6c737a"}"></i>${esc(rk)}${mode?" · "+esc(mode==="Annet"?(e.title.length<22?e.title:"Skole/annet"):CATN[mode]):" · ingenting oppført"}`;
  }
 }
 
@@ -448,11 +460,11 @@ function renderPublic(){
   else $("pubDet").textContent="Ingen flere publikumstider i kalenderen ennå";
  }
  const td=pubs.filter(e=>e.date===now.date);
- $("pubToday").innerHTML=td.length?["Solbergbanen","Lissos"].map(r=>{const l=td.filter(e=>e.rink===r);return l.length?`<b>${esc(r)} i dag</b>${l.map(e=>`<span class="slot${e.end<=now.hm?" past":""}">${esc(slot(e))}</span>`).join("")}`:""}).filter(Boolean).join("<br>"):`<b>I dag</b>Ingen publikumsgåing i dag`;
+ $("pubToday").innerHTML=td.length?["Solbergbanen","Lissos"].map(r=>{const l=td.filter(e=>e.rink===r);return l.length?`<div class="tr"><b>${esc(r)} i dag</b><div>${l.map(e=>`<span class="slot${e.end<=now.hm?" past":""}">${esc(slot(e))}</span>`).join("")}</div></div>`:""}).join(""):`<div class="tr"><b>I dag</b>Ingen publikumsgåing i dag</div>`;
  let h="";
  for(let i=0;i<7;i++){const d=addDays(now.date,i);const inCal=EV.some(e=>e.date>=d);
   const cell=r=>{const l=pubs.filter(e=>e.date===d&&e.rink===r);return `<div class="c">${l.length?l.map(e=>`<span class="s${d===now.date&&e.end<=now.hm?" past":""}">${esc(slot(e))}</span>`).join(""):`<span class="none">${inCal?"Ingen":"Ikke i kalenderen ennå"}</span>`}</div>`};
-  h+=`<div class="pw"><span class="n${i===0?" today":""}">${esc(dayLabel(d))}</span>${cell("Solbergbanen")}${cell("Lissos")}</div>`}
+  h+=`<div class="pw"><span class="n${i===0?" today":""}">${esc(shortLabel(d))}</span>${cell("Solbergbanen")}${cell("Lissos")}</div>`}
  $("pubWeek").innerHTML=h;
 }
 function renderRinks(){
