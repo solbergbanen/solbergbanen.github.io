@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solbergbanen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap">
+<style>
+/* VOICE everyday: the club's own front door, checked first of all for "can I go skating now?"
+   IDEA a winter evening at Solbergbanen: both bandy rinks under floodlights, with public-skating hours and the Yr forecast over them
+   PICTURE public-skating status band, then a full-width 3D model of the big rink and Lissos acting out what is on the ice, snow and lights from the weather
+   COLOUR Solberg Bandy club scheme: charcoal #141618, white text, logo gold #ffc018 for public skating and highlights, red #f0303f for matches
+   TYPE Archivo 800-900 (close to the club site lettering) + Archivo for text
+   LAYOUT laptop: slim top bar, scene full width with the weather card in its corner and the hour strip on its lower edge; below, two rink cards and the week; phone: same order, stacked */
+:root{color-scheme:dark;--bg:#141618;--ink:#ffffff;--soft:#a3a8ae;--line:#303133;--panel:#1b1d1f;--gold:#ffc018;--red:#f0303f;--blue:#ffc018;--ball:#f0303f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(4vw,16px)}
+.top h1{font:800 clamp(26px,4vw,36px)/1.05 Archivo,sans-serif;margin:0}
+.top h1 span{color:var(--gold)}
+.top a.btn{font:600 16px Archivo,sans-serif;text-decoration:none;background:var(--gold);color:#141618;border-radius:10px;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+.top a.btn:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hero{position:relative;height:clamp(420px,64vh,680px);background:#141618;overflow:hidden;color:#fff}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.wx{position:absolute;left:max(4vw,16px);top:16px;background:rgba(20,22,24,.72);backdrop-filter:blur(6px);border-radius:14px;padding:14px 18px;display:grid;grid-template-columns:auto auto;gap:2px 14px;align-items:center;max-width:calc(100% - 32px)}
+.wx svg{width:64px;height:64px;grid-row:span 2}
+.wx .temp{font:800 clamp(44px,8vw,64px)/1 Archivo,sans-serif;white-space:nowrap}
+.wx .desc{font-weight:600;font-size:16px}
+.wx .meta{grid-column:1/-1;font-size:14px;opacity:.9;margin-top:6px}
+.wx .when{grid-column:1/-1;font-size:13px;opacity:.8}
+.lbl{position:absolute;left:0;top:0;pointer-events:none;transform:translate(-50%,-100%);white-space:nowrap;background:rgba(255,255,255,.94);color:#0b1b2b;font:600 14px Archivo,sans-serif;border-radius:8px;padding:4px 9px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.lbl::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:rgba(255,255,255,.94)}
+.lbl i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#8796a5}
+.lbl i.on{background:#2fbf5f;box-shadow:0 0 0 3px rgba(47,191,95,.3)}
+.hint{position:absolute;right:max(4vw,16px);top:18px;font-size:13px;opacity:.75}
+.hours{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;overflow-x:auto;padding:12px max(4vw,16px) 14px;background:linear-gradient(transparent,rgba(20,22,24,.85) 40%);scrollbar-width:thin}
+.hr{flex:none;width:64px;min-height:96px;border:1.5px solid rgba(255,255,255,.25);background:rgba(20,22,24,.6);color:#fff;border-radius:10px;cursor:pointer;font:500 13px Archivo,sans-serif;display:flex;flex-direction:column;align-items:center;padding:6px 2px;gap:1px}
+.hr b{font:800 19px Archivo,sans-serif}
+.hr svg{width:30px;height:30px}
+.hr .p{color:#9fd0ff;min-height:16px}
+.hr[aria-pressed=true]{background:var(--gold);color:#141618;border-color:var(--gold)}
+.hr[aria-pressed=true] .p{color:#141618}
+.nogl{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;opacity:.8}
+.rinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.rink{border:1.5px solid var(--line);border-radius:14px;padding:16px 18px}
+.rink h2{font:800 26px/1.1 Archivo,sans-serif;margin:0 0 8px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.rink h2 small{font:500 14px Archivo,sans-serif;color:var(--soft)}
+.row{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.row .k{font-weight:600;color:var(--soft);font-size:14px;padding-top:3px}
+.row .v b{font:800 22px/1.1 Archivo,sans-serif;display:block}
+.row .v span{color:var(--soft);font-size:15px}
+.tag{font:600 13px Archivo,sans-serif;padding:1px 7px;border-radius:6px;color:var(--tc,#fff);background:var(--c);margin-right:6px;white-space:nowrap}
+h3{font:800 26px Archivo,sans-serif;margin:30px 0 8px}
+.days{border-top:2px solid var(--ink)}
+.day{display:grid;grid-template-columns:7.5em 44px minmax(0,1fr) 5em 4.5em;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.day svg{width:40px;height:40px}
+.day .n{font-weight:600}
+.day .d{color:var(--soft);font-size:15px}
+.day .t{font:800 20px Archivo,sans-serif;text-align:right;white-space:nowrap}
+.day .t .lo{color:var(--soft);font-weight:600}
+.day .pr{text-align:right;color:#7cc4ff;white-space:nowrap;font-size:15px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--panel);border-radius:14px;padding:18px 20px;margin:28px 0}
+.cta p{margin:0;font-size:17px;font-weight:600}
+.cta a{font:600 16px Archivo,sans-serif;text-decoration:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:0 18px;min-height:44px;display:inline-flex;align-items:center}
+.pub{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px 28px;align-items:end;padding:20px max(4vw,16px) 22px;background:var(--gold);color:#141618}
+.pub.closed{background:var(--panel);color:var(--ink);border-top:4px solid var(--gold)}
+.pub .k{font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px}
+.pub .k i{width:12px;height:12px;border-radius:50%;background:#1d9e4a;box-shadow:0 0 0 4px rgba(29,158,74,.25)}
+.pub.closed .k i{background:var(--soft);box-shadow:none}
+.pub .big{font:900 clamp(36px,7vw,60px)/1.02 Archivo,sans-serif;margin:4px 0 6px;text-wrap:balance}
+.pub .det{font-size:18px;font-weight:600}
+.pub .today{font-size:15px}
+.pub .today b{display:block;font-weight:700;margin-bottom:4px}
+.pub .slot{display:inline-block;font:700 15px Archivo,sans-serif;white-space:nowrap;border:1.5px solid currentColor;border-radius:8px;padding:2px 8px;margin:0 6px 6px 0}
+.pub .slot.past{opacity:.45;text-decoration:line-through}
+.pubweek{border-top:2px solid var(--gold)}
+.pw{display:grid;grid-template-columns:8.5em minmax(0,1fr) minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.pw .n{font-weight:700}
+.pw .n.today{color:var(--gold)}
+.pw .c{display:flex;flex-wrap:wrap;gap:6px}
+.pw .s{font:700 15px Archivo,sans-serif;white-space:nowrap;background:var(--gold);color:#141618;border-radius:7px;padding:2px 8px}
+.pw .s.past{opacity:.4}
+.pw .none{color:var(--soft);font-size:15px}
+.pwh{display:grid;grid-template-columns:8.5em minmax(0,1fr) minmax(0,1fr);gap:10px;color:var(--soft);font-size:14px;font-weight:600;padding:4px 0}
+@media(max-width:600px){.pub{grid-template-columns:minmax(0,1fr)}.pw,.pwh{grid-template-columns:5.6em minmax(0,1fr) minmax(0,1fr);gap:8px}.pw .s{font-size:14px;padding:2px 6px}}
+footer{border-top:1px solid var(--line);padding:16px 0 36px;color:var(--soft);font-size:14px}
+@media(max-width:600px){.rinks{grid-template-columns:minmax(0,1fr)}.day{grid-template-columns:5.2em 36px minmax(0,1fr) 4.6em;gap:8px}.day .d{display:none}.day .pr{grid-column:3;grid-row:1;text-align:left}.wx svg{width:48px;height:48px}.hint{display:none}.lbl{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="top"><h1>Solberg<span>banen</span></h1><a class="btn" href="terminliste.html">Terminliste</a></div>
+
+<section class="pub closed" id="pub" aria-live="polite">
+<div><div class="k"><i></i>Publikumsgåing</div><div class="big" id="pubBig">Sjekker istider …</div><div class="det" id="pubDet"></div></div>
+<div class="today" id="pubToday"></div>
+</section>
+
+<section class="hero" id="hero" aria-label="3D-modell av Solbergbanen og Lissos med været">
+<canvas id="cv"></canvas>
+<div class="nogl" id="nogl">3D-modellen kunne ikke vises i denne nettleseren.</div>
+<div class="wx" id="wx" aria-live="polite"><span id="wxIcon"></span><div class="temp" id="wxTemp">…</div><div class="desc" id="wxDesc">Henter vær</div><div class="meta" id="wxMeta"></div><div class="when" id="wxWhen"></div></div>
+<div class="hint">Dra for å snu, klyp eller rull for å zoome</div>
+<div class="lbl" id="lblBig"><i></i>Solbergbanen</div>
+<div class="lbl" id="lblSmall"><i></i>Lissos</div>
+<div class="hours" id="hours" role="group" aria-label="Velg time"></div>
+</section>
+
+<div class="wrap">
+<h3>Publikumsgåing de neste dagene</h3>
+<div class="pwh"><span></span><span>Solbergbanen</span><span>Lissos</span></div>
+<div class="pubweek" id="pubWeek"></div>
+
+<h3>Hva annet skjer på isen</h3>
+<div class="rinks" style="margin-top:8px">
+<article class="rink"><h2>Solbergbanen <small>store bane</small></h2><div id="rBig"></div></article>
+<article class="rink"><h2>Lissos <small>lille bane</small></h2><div id="rSmall"></div></article>
+</div>
+
+<h3>Været i Solbergelva de neste dagene</h3>
+<div class="days" id="days"></div>
+
+<div class="cta"><p>Alle treninger, kamper og bortekamper, med filter per lag.</p><a href="terminliste.html">Åpne terminlista</a></div>
+
+<footer>
+<p>Værvarsel fra <a href="https://www.yr.no/nb/v%C3%A6rvarsel/daglig-tabell/1-72415/Norge/Buskerud/Drammen/Solbergelva">Yr</a>, levert av NRK og Meteorologisk institutt (CC BY 4.0). <span id="wxSrc"></span> Istider fra <a href="https://solbergsk.no/bandy/treningstider-kamper-bandy">Solberg SK</a>. 3D-modellen er en forenklet tegning av anlegget, ikke målt opp.</p>
+</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const LAT=59.7644,LON=10.0740;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- tid i Oslo ---------- */
+const fmt=new Intl.DateTimeFormat("nb-NO",{timeZone:"Europe/Oslo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",weekday:"short",hour12:false});
+const oslo=d=>{const o={};for(const p of fmt.formatToParts(d))o[p.type]=p.value;return {date:`${o.year}-${o.month}-${o.day}`,hm:`${o.hour==="24"?"00":o.hour}:${o.minute}`,h:+o.hour%24,wd:o.weekday.replace(".","")}};
+const WDL=["søndag","mandag","tirsdag","onsdag","torsdag","fredag","lørdag"];
+const MON=["jan","feb","mar","apr","mai","jun","jul","aug","sep","okt","nov","des"];
+const dObj=iso=>{const [y,m,d]=iso.split("-").map(Number);return new Date(y,m-1,d)};
+const addDays=(iso,n)=>{const d=dObj(iso);d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const dayLabel=iso=>{const t=oslo(new Date()).date;if(iso===t)return "I dag";if(iso===addDays(t,1))return "I morgen";const d=dObj(iso);return `${WDL[d.getDay()][0].toUpperCase()+WDL[d.getDay()].slice(1)} ${d.getDate()}. ${MON[d.getMonth()]}`};
+
+/* ---------- solhøyde ---------- */
+function sunElev(date){
+ const rad=Math.PI/180,d=(date-Date.UTC(2000,0,1,12))/864e5;
+ const g=(357.529+0.98560028*d)*rad,q=280.459+0.98564736*d;
+ const L=(q+1.915*Math.sin(g)+0.02*Math.sin(2*g))*rad,e=(23.439-0.00000036*d)*rad;
+ const ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),dec=Math.asin(Math.sin(e)*Math.sin(L));
+ const gmst=(18.697374558+24.06570982441908*d)%24,lst=(gmst*15+LON)*rad,ha=lst-ra;
+ const el=Math.asin(Math.sin(LAT*rad)*Math.sin(dec)+Math.cos(LAT*rad)*Math.cos(dec)*Math.cos(ha));
+ const az=Math.atan2(-Math.sin(ha),Math.tan(dec)*Math.cos(LAT*rad)-Math.sin(LAT*rad)*Math.cos(ha));
+ return {el:el/rad,az};
+}
+
+/* ---------- værsymboler ---------- */
+const BASE={clearsky:"Klarvær",fair:"Lettskyet",partlycloudy:"Delvis skyet",cloudy:"Skyet",fog:"Tåke",lightsnow:"Lett snø",snow:"Snø",heavysnow:"Kraftig snø",lightsleet:"Lett sludd",sleet:"Sludd",heavysleet:"Kraftig sludd",lightrain:"Lett regn",rain:"Regn",heavyrain:"Kraftig regn",lightsnowshowers:"Lette snøbyger",snowshowers:"Snøbyger",heavysnowshowers:"Kraftige snøbyger",lightsleetshowers:"Lette sluddbyger",sleetshowers:"Sluddbyger",heavysleetshowers:"Kraftige sluddbyger",lightrainshowers:"Lette regnbyger",rainshowers:"Regnbyger",heavyrainshowers:"Kraftige regnbyger"};
+const kind=sym=>{const b=(sym||"cloudy").replace(/_(day|night|polartwilight)$/,"");return {b,night:/_night$/.test(sym||""),snow:/snow/.test(b),sleet:/sleet/.test(b),rain:/rain/.test(b),thunder:/thunder/.test(b),fog:b==="fog",heavy:/^heavy/.test(b),light:/^light/.test(b),clear:/^(clearsky|fair|partlycloudy)/.test(b),show:/showers/.test(b)||/^(fair|partlycloudy)/.test(b),cloud:b!=="clearsky"}};
+const descr=sym=>{const k=kind(sym);let s=BASE[k.b.replace("andthunder","")]||k.b;if(k.thunder)s+=" og torden";return s};
+function icon(sym){
+ const k=kind(sym);let s=`<svg viewBox="0 0 64 64" aria-hidden="true">`;
+ if(k.clear||k.show){s+=k.night?`<path d="M30 8a16 16 0 1 0 18 22A14 14 0 0 1 30 8z" fill="#cfd8ea"/>`:`<g stroke="#ffb400" stroke-width="3" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180;return `<line x1="${28+Math.cos(r)*15}" y1="${22+Math.sin(r)*15}" x2="${28+Math.cos(r)*20}" y2="${22+Math.sin(r)*20}"/>`}).join("")}</g><circle cx="28" cy="22" r="11" fill="#ffc21a"/>`}
+ if(k.cloud&&k.b!=="clearsky"&&!(k.b==="fair")){const dark=k.rain||k.sleet||k.snow||k.b==="cloudy";s+=`<path d="M16 44a10 10 0 0 1 2-19.8A13 13 0 0 1 43 22a10 10 0 0 1 5 21.9z" fill="${dark?"#aab6c3":"#e3e9ef"}" stroke="#7f8d9c" stroke-width="1.5"/>`}
+ if(k.b==="fair")s+=`<path d="M30 46a7 7 0 0 1 1.5-13.8A9 9 0 0 1 48 31a7 7 0 0 1 3 15z" fill="#e3e9ef" stroke="#7f8d9c" stroke-width="1.5"/>`;
+ const n=k.heavy?3:k.light?1:2,xs=[24,34,44].slice(0,n);
+ if(k.snow)s+=xs.map((x,i)=>`<g stroke="#5aa9ff" stroke-width="2.2" stroke-linecap="round"><line x1="${x}" y1="${50+i%2*4}" x2="${x}" y2="${58+i%2*4}"/><line x1="${x-3.5}" y1="${52+i%2*4}" x2="${x+3.5}" y2="${56+i%2*4}"/><line x1="${x+3.5}" y1="${52+i%2*4}" x2="${x-3.5}" y2="${56+i%2*4}"/></g>`).join("");
+ else if(k.sleet)s+=xs.map((x,i)=>i%2?`<circle cx="${x}" cy="54" r="2.6" fill="#5aa9ff"/>`:`<line x1="${x+2}" y1="49" x2="${x-2}" y2="59" stroke="#2f7fe0" stroke-width="3" stroke-linecap="round"/>`).join("")+(n===1?`<circle cx="34" cy="56" r="2.4" fill="#5aa9ff"/>`:"");
+ else if(k.rain)s+=xs.map(x=>`<line x1="${x+2}" y1="49" x2="${x-2}" y2="59" stroke="#2f7fe0" stroke-width="3" stroke-linecap="round"/>`).join("");
+ if(k.thunder)s+=`<path d="M36 44l-6 9h5l-3 8 8-11h-5l3-6z" fill="#ffb400"/>`;
+ if(k.fog)s+=`<g stroke="#9aa7b4" stroke-width="3" stroke-linecap="round"><line x1="12" y1="50" x2="52" y2="50"/><line x1="16" y1="57" x2="48" y2="57"/></g>`;
+ return s+`</svg>`;
+}
+const COMPASS=["nord","nordøst","øst","sørøst","sør","sørvest","vest","nordvest"];
+const windTxt=(v,dir)=>`${Math.round(v)} m/s fra ${COMPASS[Math.round(((dir%360)+360)%360/45)%8]}`;
+
+/* ---------- data ---------- */
+let WX=null,SEL=0,EV=[];
+const fromMet=d=>({updated:d.properties.meta.updated_at,live:true,ts:d.properties.timeseries.map(t=>{const i=t.data.instant.details,n=t.data.next_1_hours||t.data.next_6_hours;return [t.time.slice(0,16),i.air_temperature,i.wind_speed,i.wind_from_direction,i.cloud_area_fraction,n?.summary?.symbol_code||null,n?.details?.precipitation_amount??null,t.data.next_1_hours?1:6]})});
+async function loadWeather(){
+ try{const c=new AbortController();setTimeout(()=>c.abort(),6000);const r=await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${LAT}&lon=${LON}`,{signal:c.signal});if(!r.ok)throw 0;return fromMet(await r.json())}
+ catch(e){const r=await fetch("weather.json");return r.json()}
+}
+const hourly=()=>{if(!WX)return [];const now=Date.now()-3600e3;return WX.ts.filter(t=>t[7]===1&&new Date(t[0]+"Z").getTime()>now).slice(0,24)};
+
+/* ---------- 3D ---------- */
+const S={ok:false};
+function build(){
+ if(!window.THREE)throw new Error("no three");
+ const cv=$("cv"),hero=$("hero");
+ const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});
+ R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+ R.outputEncoding=THREE.sRGBEncoding;
+ const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x0b1626,180,520);
+ const cam=new THREE.PerspectiveCamera(40,1,1,2000);cam.position.set(72,58,96);
+ const ctl=new THREE.OrbitControls(cam,cv);ctl.target.set(-18,0,6);ctl.enableDamping=true;ctl.maxPolarAngle=1.38;ctl.minDistance=35;ctl.maxDistance=330;ctl.autoRotate=!RM;ctl.autoRotateSpeed=0.35;ctl.enablePan=false;
+ ctl.addEventListener("start",()=>ctl.autoRotate=false);
+ const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.9},o));
+ const add=(g,m,x,y,z,cast=true,recv=true)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=recv;scene.add(o);return o};
+ // bakke
+ const snow=M(0xe6ecf1,{roughness:1});
+ add(new THREE.PlaneGeometry(900,900).rotateX(-Math.PI/2),snow,0,0,0,false,true);
+ // vei og parkering i sør
+ add(new THREE.PlaneGeometry(500,9).rotateX(-Math.PI/2),M(0x4a4f55),0,.03,112,false,true);
+ add(new THREE.PlaneGeometry(120,26).rotateX(-Math.PI/2),M(0x6b7179),-30,.02,94,false,true);
+ // banemerking på is
+ function iceTex(w,l,small){
+  const k=8,c=document.createElement("canvas");c.width=w*k;c.height=l*k;const g=c.getContext("2d");
+  const gr=g.createLinearGradient(0,0,c.width,c.height);gr.addColorStop(0,"#eef6fb");gr.addColorStop(.5,"#dcebf5");gr.addColorStop(1,"#eaf3f9");g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);
+  for(let i=0;i<400;i++){g.strokeStyle=`rgba(150,180,200,${Math.random()*.12})`;g.lineWidth=1;g.beginPath();const x=Math.random()*c.width,y=Math.random()*c.height;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*60,y+(Math.random()-.5)*60);g.stroke()}
+  g.strokeStyle="#c8102e";g.lineWidth=.2*k*(small?1:1.2);
+  g.strokeRect(.3*k,.3*k,c.width-.6*k,c.height-.6*k);
+  g.beginPath();g.moveTo(0,c.height/2);g.lineTo(c.width,c.height/2);g.stroke();
+  g.beginPath();g.arc(c.width/2,c.height/2,(small?3:5)*k,0,Math.PI*2);g.stroke();
+  const pr=small?11:17;
+  for(const [y,dir] of [[0,1],[c.height,-1]]){g.beginPath();g.arc(c.width/2,y,pr*k,dir>0?0:Math.PI,dir>0?Math.PI:Math.PI*2);g.stroke();g.beginPath();g.arc(c.width/2,y,(small?3:5)*k,dir>0?0:Math.PI,dir>0?Math.PI:Math.PI*2);g.stroke();g.fillStyle="#c8102e";g.beginPath();g.arc(c.width/2,y+dir*(small?8:12)*k,.35*k,0,7);g.fill()}
+  g.fillStyle="#c8102e";g.beginPath();g.arc(c.width/2,c.height/2,.4*k,0,7);g.fill();
+  const t=new THREE.CanvasTexture(c);t.anisotropy=4;t.encoding=THREE.sRGBEncoding;return t;
+ }
+ const lamps=[],spots=[];
+ function rink(cx,cz,w,l,small){
+  const ice=add(new THREE.PlaneGeometry(w,l).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:iceTex(w,l,small),roughness:.18,metalness:.05}),cx,.06,cz,false,true);
+  // vant langs langsidene
+  const vant=M(0xc8102e,{roughness:.6});
+  for(const s of [-1,1])add(new THREE.BoxGeometry(.25,.35,l),vant,cx+s*(w/2+.2),.18,cz);
+  // snøvoller
+  const bank=M(0xf4f7fa,{roughness:1});
+  for(const s of [-1,1]){add(new THREE.BoxGeometry(2.6,.7,l+6),bank,cx+s*(w/2+2),.35,cz,true,true);add(new THREE.BoxGeometry(w+6,.8,2.6),bank,cx,.4,cz+s*(l/2+2),true,true)}
+  // mål
+  const gm=M(0xff5a00,{roughness:.5}),gw=small?3:3.5,gh=small?1.6:2.1,gt=.09;
+  for(const s of [-1,1]){const z=cz+s*(l/2-.4);const grp=new THREE.Group();
+   const post=new THREE.CylinderGeometry(gt,gt,gh,8);
+   for(const x of [-gw/2,gw/2]){const p=new THREE.Mesh(post,gm);p.position.set(x,gh/2,0);p.castShadow=true;grp.add(p)}
+   const bar=new THREE.Mesh(new THREE.CylinderGeometry(gt,gt,gw,8).rotateZ(Math.PI/2),gm);bar.position.y=gh;grp.add(bar);
+   const net=new THREE.Mesh(new THREE.BoxGeometry(gw,gh,1.6),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.28,wireframe:true}));net.position.set(0,gh/2,s*.8);grp.add(net);
+   grp.position.set(cx,.06,z);scene.add(grp)}
+  // lysmaster
+  const mast=M(0x8d959e,{roughness:.5}),H=small?14:20;
+  const xs=[-1,1],zs=small?[-l/2+6,l/2-6]:[-l/2+8,0,l/2-8];
+  for(const s of xs)for(const z of zs){
+   add(new THREE.CylinderGeometry(.22,.35,H,8),mast,cx+s*(w/2+5),H/2,cz+z);
+   const head=add(new THREE.BoxGeometry(1.6,1,2.6),new THREE.MeshStandardMaterial({color:0x333333,emissive:0xffd27a,emissiveIntensity:0}),cx+s*(w/2+4.3),H+.3,cz+z,false,false);
+   head.rotation.z=s*.5;lamps.push(head)}
+  const sp=new THREE.SpotLight(0xfff0d0,0,0,Math.atan(Math.max(w,l)/2/(H+10))*1.25,.5,1);sp.position.set(cx,H+22,cz);sp.target.position.set(cx,0,cz);scene.add(sp,sp.target);spots.push(sp);
+  return {ice};
+ }
+ rink(0,0,62,100,false);
+ rink(-62,10,38,62,true);
+ // bygninger (forenklet etter flyfoto)
+ const wall=M(0x9aa1a8),roofSnow=M(0xf2f5f8,{roughness:1});
+ function house(x,z,w,d,h,roofCol){add(new THREE.BoxGeometry(w,h,d),wall,x,h/2,z);add(new THREE.BoxGeometry(w+.6,.5,d+.6),roofCol?M(roofCol):roofSnow,x,h+.25,z)}
+ house(-37,8,7,42,5.5);              // langt bygg mellom banene
+ house(4,64,74,10,7);                // klubbhus/tribune i sør
+ house(-68,62,46,13,8);               // bygg i sørvest
+ house(60,60,48,36,12,0x7a2630);      // Solberg Sport- og Kultursenter
+ house(62,92,20,14,6);
+ // små snødekte felt nordøst og stor bane i øst (ikke bandy nå)
+ add(new THREE.PlaneGeometry(50,40).rotateX(-Math.PI/2),M(0xf6f9fb,{roughness:1}),62,.02,-38,false,true);
+ add(new THREE.PlaneGeometry(70,95).rotateX(-Math.PI/2),M(0xf6f9fb,{roughness:1}),135,.02,-10,false,true);
+ // trær
+ let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ const tg=new THREE.ConeGeometry(1,1,7),tm=M(0x1f4a35),cap=M(0xf4f7fa,{roughness:1}),trunk=M(0x4b3524);
+ const N=260,trees=new THREE.InstancedMesh(tg,tm,N),caps=new THREE.InstancedMesh(tg,cap,N),tr=new THREE.InstancedMesh(new THREE.CylinderGeometry(.3,.4,1,6),trunk,N);
+ const mx=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),ps=new THREE.Vector3();
+ for(let i=0;i<N;i++){let x,z;do{x=-260+rnd()*420;z=-230+rnd()*200}while(z>-62&&x>-100);if(z>-62&&x<-100&&z>50)z-=60;
+  const h=7+rnd()*9,r=2+rnd()*1.6,y=rnd()*0;
+  mx.compose(ps.set(x,1+h/2+.8,z),q,sc.set(r,h,r));trees.setMatrixAt(i,mx);
+  mx.compose(ps.set(x,1+h*.82+.8,z),q,sc.set(r*.5,h*.35,r*.5));caps.setMatrixAt(i,mx);
+  mx.compose(ps.set(x,.9,z),q,sc.set(1,1.8,1));tr.setMatrixAt(i,mx)}
+ trees.castShadow=true;scene.add(trees,caps,tr);
+ // ås i nord
+ const hill=new THREE.Mesh(new THREE.SphereGeometry(1,32,16,0,Math.PI*2,0,Math.PI/2),M(0xdfe6ec,{roughness:1}));hill.scale.set(320,60,90);hill.position.set(-40,-4,-250);scene.add(hill);
+ // aktivitet på isen: figurer, ball, kjegler og ismaskin per bane
+ const RK={Solbergbanen:{cx:0,cz:0,w:62,l:100,small:false},Lissos:{cx:-62,cz:10,w:38,l:62,small:true}};
+ const geo={body:new THREE.CylinderGeometry(.3,.34,1.0,8),legs:new THREE.CylinderGeometry(.22,.2,.7,8),head:new THREE.SphereGeometry(.24,10,8),helm:new THREE.SphereGeometry(.28,10,6,0,Math.PI*2,0,Math.PI/2),stick:new THREE.BoxGeometry(.06,.06,1.3),cone:new THREE.ConeGeometry(.25,.5,8)};
+ const MC={};const mat=c=>MC[c]||(MC[c]=M(c,{roughness:.6}));
+ const SKIN=[0xf1c9a5,0xd9a47a,0x8d5a3b,0xf5d6c0];
+ function person(){const g=new THREE.Group();const legs=new THREE.Mesh(geo.legs,mat(0x1b1d1f));legs.position.y=.35;const body=new THREE.Mesh(geo.body,mat(0xffc018));body.position.y=1.2;body.castShadow=true;const head=new THREE.Mesh(geo.head,mat(SKIN[(rnd()*4)|0]));head.position.y=1.95;const helm=new THREE.Mesh(geo.helm,mat(0x141618));helm.position.y=1.98;const stick=new THREE.Mesh(geo.stick,mat(0x8a6a3a));stick.position.set(.35,.35,.5);stick.rotation.x=1.1;g.add(legs,body,head,helm,stick);g.userData.p={legs,body,helm,stick};g.visible=false;scene.add(g);return g}
+ function machine(){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.3,3.6),M(0xffffff,{roughness:.4}));b.position.y=1;b.castShadow=true;const st=new THREE.Mesh(new THREE.BoxGeometry(2.24,.3,3.64),M(0xffc018));st.position.y=1.2;const cab=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.1,1.4),new THREE.MeshStandardMaterial({color:0x223344,roughness:.1,metalness:.3}));cab.position.set(0,2.1,-.6);const wg=new THREE.CylinderGeometry(.45,.45,.3,12).rotateZ(Math.PI/2);for(const [x,z] of [[-1.1,-1.2],[1.1,-1.2],[-1.1,1.2],[1.1,1.2]]){const m=new THREE.Mesh(wg,M(0x222222));m.position.set(x,.45,z);g.add(m)}const bc=new THREE.Mesh(new THREE.SphereGeometry(.18,8,6),new THREE.MeshStandardMaterial({color:0xff9900,emissive:0xff9900,emissiveIntensity:2}));bc.position.set(0,2.75,-.6);g.add(b,st,cab,bc);g.visible=false;scene.add(g);return g}
+ const ballMat=new THREE.MeshStandardMaterial({color:0xff6a13,emissive:0xff6a13,emissiveIntensity:.5});
+ for(const k in RK){const r=RK[k];r.people=Array.from({length:30},person);r.machine=machine();r.ball=new THREE.Mesh(new THREE.SphereGeometry(.3,12,8),ballMat);r.ball.visible=false;scene.add(r.ball);
+  r.cones=Array.from({length:8},()=>{const c=new THREE.Mesh(geo.cone,M(0xff7a00));c.position.y=.3;c.visible=false;scene.add(c);return c});r.mode=null}
+ const JACK=[0xe63946,0x2a9d8f,0x457b9d,0xf4a261,0x8e44ad,0x2ecc71,0xffffff,0x1d3557,0xff6b9a,0xffc018,0x6c757d];
+ const pick=a=>a[(Math.random()*a.length)|0];
+ function dress(p,body,helm,legs,stick,scale){const u=p.userData.p;u.body.material=mat(body);u.helm.material=mat(helm);u.helm.visible=true;u.legs.material=mat(legs);u.stick.visible=stick;p.scale.setScalar(scale);p.visible=true}
+ function setMode(r,mode,key){
+  if(r.key===key)return;r.key=key;r.mode=mode;
+  r.people.forEach(p=>p.visible=false);r.machine.visible=false;r.ball.visible=false;r.cones.forEach(c=>c.visible=false);
+  const hw=r.w/2-2.5,hl=r.l/2-2.5,sx=r.w/62,sz=r.l/100;r.hw=hw;r.hl=hl;
+  if(mode==="Kamp"){
+   const F=[[0,46],[-18,30],[-6,33],[6,33],[18,30],[-22,12],[-8,15],[8,15],[22,12],[-10,-6],[10,-6]];
+   const idx=r.small?[0,2,3,6,9,10]:F.map((_,i)=>i),n=idx.length;r.ps=r.people.slice(0,n*2);
+   r.ps.forEach((p,i)=>{const team=i<n?0:1,f=F[idx[i%n]],s=team?-1:1,gk=idx[i%n]===0;
+    dress(p,gk?(team?0x2ecc71:0xff7a00):(team?0xf2f2f2:0xffc018),team?0x1d4fb8:0x141618,team?0x1d4fb8:0x141618,true,r.small?.8:1);
+    p.userData.a={team,gk,hx:f[0]*sx*s,hz:f[1]*sz*s,x:f[0]*sx*s,z:f[1]*sz*s,sp:5.5+Math.random()*2}});
+   r.ball.visible=true;r.bx=0;r.bz=0;r.hold=0;r.shot=null;r.target=r.ps[n-1];
+  }else if(mode==="Trening"){
+   r.ps=r.people.slice(0,r.small?12:18);const nl=Math.round(r.ps.length*.55);
+   r.ps.forEach((p,i)=>{const coach=i===0;dress(p,coach?0x303133:(i%3?0xffc018:0x141618),coach?0x303133:0x141618,0x141618,!coach,r.small?.82:1);
+    p.userData.a=coach?{kind:"coach"}:i<=nl?{kind:"lap",a:i/nl*6.28,sp:.16*(100/r.l),lane:1+Math.random()*3}:{kind:"slalom",k:i-nl,x:0,z:0}});
+   r.cones.forEach((c,i)=>{c.visible=true;c.position.set(r.cx-r.w/4,.3,r.cz-r.l/3+i*(r.l/1.5/7))});
+  }else if(mode==="Publikum"||mode==="Annet"){
+   const kids=mode==="Annet";r.ps=r.people.slice(0,kids?26:22);
+   r.ps.forEach((p,i)=>{const adult=kids&&i<3,small=kids&&!adult;dress(p,pick(JACK),small?pick(JACK):pick([0x2b2b2b,0xe63946,0x457b9d]),pick([0x2b3440,0x1b1d1f,0x3d5a80]),false,small?.62:(Math.random()<.25?.68:1));
+    if(!kids&&Math.random()<.65)p.userData.p.helm.visible=false;
+    p.userData.a=kids?{kind:"wander",x:(Math.random()-.5)*2*hw,z:(Math.random()-.5)*2*hl,tx:(Math.random()-.5)*2*hw,tz:(Math.random()-.5)*2*hl,sp:1+Math.random()*1.4}:{kind:"lap",a:Math.random()*6.28,sp:(.07+Math.random()*.06)*(100/r.l),lane:2+Math.random()*(r.small?7:12)}});
+  }else if(mode==="Isprep"){
+   r.machine.visible=true;const pts=[];let d=1;for(let x=-hw+1.5;x<=hw-1.5;x+=3.2){pts.push([x,-hl*d],[x,hl*d]);d*=-1}
+   r.path=pts;r.pi=1;r.mx=pts[0][0];r.mz=pts[0][1];
+  }
+ }
+ function stepTo(p,a,gx,gz,sp,dt,r){const dx=gx-a.x,dz=gz-a.z,d=Math.hypot(dx,dz);if(d>.05){const s=Math.min(d,sp*dt);a.x+=dx/d*s;a.z+=dz/d*s;p.rotation.y=Math.atan2(dx,dz)}a.x=THREE.MathUtils.clamp(a.x,-r.hw,r.hw);a.z=THREE.MathUtils.clamp(a.z,-r.hl,r.hl);p.position.set(r.cx+a.x,0,r.cz+a.z)}
+ function tick(r,dt,t){
+  const m=r.mode;if(!m)return;const hw=r.hw,hl=r.hl;
+  if(m==="Kamp"){
+   const ps=r.ps;
+   if(r.shot){const dx=r.shot.x-r.bx,dz=r.shot.z-r.bz,d=Math.hypot(dx,dz);if(d<.6){r.bx=0;r.bz=0;const other=ps.filter(p=>p.userData.a.team!==r.shot.team&&!p.userData.a.gk);r.target=pick(other);r.shot=null}else{const s=Math.min(d,22*dt);r.bx+=dx/d*s;r.bz+=dz/d*s}}
+   else{const a=r.target.userData.a,dx=a.x-r.bx,dz=a.z-r.bz,d=Math.hypot(dx,dz);
+    if(d<1){r.bx=a.x+Math.sin(t*6)*.2;r.bz=a.z;r.hold+=dt;const dir=a.team?1:-1;
+     if(a.z*dir>hl-16&&!a.gk){r.shot={x:(Math.random()-.5)*3,z:dir*(hl+1),team:a.team};r.hold=0}
+     else if(r.hold>.7+Math.random()*1.2){r.hold=0;const mates=ps.filter(p=>p.userData.a.team===a.team&&p!==r.target&&!p.userData.a.gk),opp=ps.filter(p=>p.userData.a.team!==a.team&&!p.userData.a.gk);
+      const pool=Math.random()<.8?mates:opp;pool.sort((p,q)=>(q.userData.a.z-p.userData.a.z)*dir);r.target=pool[(Math.random()*Math.min(4,pool.length))|0]}}
+    else{const s=Math.min(d,15*dt);r.bx+=dx/d*s;r.bz+=dz/d*s}}
+   r.ball.position.set(r.cx+r.bx,.3,r.cz+r.bz);
+   const holder=r.shot?null:r.target;let chasers=[0,1].map(tm=>{let best=null,bd=1e9;for(const p of ps){const a=p.userData.a;if(a.team!==tm||a.gk||p===holder)continue;const d=Math.hypot(a.x-r.bx,a.z-r.bz);if(d<bd){bd=d;best=p}}return best});
+   for(const p of ps){const a=p.userData.a;let gx,gz,sp=a.sp;
+    if(a.gk){gx=THREE.MathUtils.clamp(r.bx*.15,-1.8,1.8);gz=a.hz}
+    else if(p===holder){const dir=a.team?1:-1;gx=a.x+Math.sin(t+a.hx)*2;gz=a.z+dir*4;sp=4.5}
+    else if(chasers.includes(p)){gx=r.bx;gz=r.bz}
+    else{gx=a.hx+(r.bx-a.hx)*.25;gz=a.hz*.65+r.bz*.45}
+    stepTo(p,a,gx,gz,sp,dt,r)}
+  }else if(m==="Trening"){
+   for(const p of r.ps){const a=p.userData.a;
+    if(a.kind==="coach"){p.position.set(r.cx+r.w*.12,0,r.cz);p.rotation.y=-Math.PI/2}
+    else if(a.kind==="lap"){a.a+=a.sp*dt;const rx=hw-a.lane,rz=hl-a.lane,x=Math.cos(a.a)*rx,z=Math.sin(a.a)*rz;p.position.set(r.cx+x,0,r.cz+z);p.rotation.y=Math.atan2(-Math.sin(a.a)*rx,Math.cos(a.a)*rz)}
+    else{const len=r.l/1.5+10,zz=((t*2.6+a.k*5)%len)-len/2;const x=-r.w/4+Math.sin(zz*.9)*1.4;p.position.set(r.cx+x,0,r.cz+zz);p.rotation.y=Math.atan2(Math.cos(zz*.9)*1.26,1)}}
+  }else if(m==="Publikum"){
+   for(const p of r.ps){const a=p.userData.a;a.a-=a.sp*dt;const rx=hw-a.lane,rz=hl-a.lane,x=Math.cos(a.a)*rx,z=Math.sin(a.a)*rz;p.position.set(r.cx+x,0,r.cz+z);p.rotation.y=Math.atan2(Math.sin(a.a)*rx,-Math.cos(a.a)*rz)}
+  }else if(m==="Annet"){
+   for(const p of r.ps){const a=p.userData.a;if(Math.hypot(a.tx-a.x,a.tz-a.z)<.5){a.tx=(Math.random()-.5)*2*hw;a.tz=(Math.random()-.5)*2*hl}stepTo(p,a,a.tx,a.tz,a.sp,dt,r)}
+  }else if(m==="Isprep"){
+   const [tx,tz]=r.path[r.pi],dx=tx-r.mx,dz=tz-r.mz,d=Math.hypot(dx,dz);
+   if(d<.1){r.pi=(r.pi+1)%r.path.length;if(r.pi===0){r.mx=r.path[0][0];r.mz=r.path[0][1]}}else{const s=Math.min(d,3.2*dt);r.mx+=dx/d*s;r.mz+=dz/d*s;r.machine.rotation.y=Math.atan2(dx,dz)}
+   r.machine.position.set(r.cx+r.mx,0,r.cz+r.mz);
+  }
+ }
+ // lys
+ const hemi=new THREE.HemisphereLight(0xdbe8f5,0x8a96a3,.5);scene.add(hemi);
+ const sun=new THREE.DirectionalLight(0xffffff,1);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);const sc2=sun.shadow.camera;sc2.left=-150;sc2.right=150;sc2.top=150;sc2.bottom=-150;sc2.far=600;scene.add(sun,sun.target);sun.target.position.set(-20,0,0);
+ // nedbør
+ const PN=RM?1200:5000,pos=new Float32Array(PN*3);for(let i=0;i<PN;i++){pos[i*3]=(rnd()-.5)*320-20;pos[i*3+1]=rnd()*90;pos[i*3+2]=(rnd()-.5)*320}
+ const pgm=new THREE.BufferGeometry();pgm.setAttribute("position",new THREE.BufferAttribute(pos,3));
+ const pmat=new THREE.PointsMaterial({color:0xffffff,size:.45,transparent:true,opacity:.9,depthWrite:false});
+ const prec=new THREE.Points(pgm,pmat);prec.visible=false;scene.add(prec);
+ Object.assign(S,{ok:true,R,scene,cam,ctl,hemi,sun,lamps,spots,prec,pmat,pos,pgm,RK,setMode,hero,cv,w:{speed:0,vx:0,vz:0}});
+ const ro=new ResizeObserver(()=>{const W=hero.clientWidth,H=hero.clientHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()});ro.observe(hero);
+ // stopp tegning når helten er utenfor skjermen
+ S.visible=true;new IntersectionObserver(e=>S.visible=e[0].isIntersecting).observe(hero);
+ let last=performance.now();
+ const lb=$("lblBig"),ls=$("lblSmall"),v=new THREE.Vector3();
+ function place(el,x,y,z){v.set(x,y,z).project(cam);const W=hero.clientWidth,H=hero.clientHeight;if(v.z>1){el.style.display="none";return}el.style.display="";el.style.transform=`translate(${(v.x+1)/2*W}px,${(1-v.y)/2*H}px) translate(-50%,-100%)`}
+ (function loop(t){requestAnimationFrame(loop);if(!S.visible)return;const dt=Math.min(.05,(t-last)/1000);last=t;ctl.update();
+  if(prec.visible){const a=S.pos,{speed,vx,vz}=S.w;for(let i=0;i<PN;i++){a[i*3+1]-=speed*dt;a[i*3]+=vx*dt;a[i*3+2]+=vz*dt;if(a[i*3+1]<0){a[i*3+1]=90;}if(a[i*3]>140)a[i*3]-=320;if(a[i*3]<-180)a[i*3]+=320;if(a[i*3+2]>160)a[i*3+2]-=320;if(a[i*3+2]<-160)a[i*3+2]+=320}S.pgm.attributes.position.needsUpdate=true}
+  for(const k in RK)tick(RK[k],dt*(RM?.3:1),t/1000);
+  place(lb,0,14,-10);place(ls,-62,12,10);
+  R.render(scene,cam)})(last);
+}
+
+function setScene(t,isNow){
+ if(!S.ok||!t)return;
+ const date=new Date(t[0]+"Z"),{el,az}=sunElev(date),k=kind(t[5]),cloud=(t[4]??50)/100;
+ const day=THREE.MathUtils.clamp((el+6)/12,0,1);
+ const skyDay=new THREE.Color().lerpColors(new THREE.Color(0x8fb8de),new THREE.Color(0xb7c2cc),cloud);
+ const sky=new THREE.Color().lerpColors(new THREE.Color(0x0a1424),skyDay,day);
+ S.scene.background=sky;S.scene.fog.color.copy(sky);
+ const thick=(k.snow||k.sleet||k.rain?.4:0)+(k.heavy?.25:0)+(k.fog?.6:0);
+ S.scene.fog.near=60+(1-thick)*160;S.scene.fog.far=260+(1-thick)*360;
+ S.hemi.intensity=.05+day*(.62-cloud*.15);
+ S.sun.intensity=Math.max(0,day*(1-cloud*.75))*1.1+.05;
+ const sx=-Math.sin(az),sz=Math.cos(az);const e=Math.max(el,3)*Math.PI/180;
+ S.sun.position.set(-20+sx*Math.cos(e)*300,Math.sin(e)*300,sz*Math.cos(e)*300);
+ if(day<.15){S.sun.color.set(0x9fb4d8);S.sun.intensity=.07;S.sun.position.set(-120,220,80)}else S.sun.color.set(day<.6?0xffd2a0:0xffffff);
+ const lightsOn=day<.55;
+ for(const l of S.lamps)l.material.emissiveIntensity=lightsOn?2.2:0;
+ for(const s of S.spots)s.intensity=lightsOn?1.6:0;
+ const p=t[6]||0,falls=k.snow||k.sleet||k.rain;
+ S.prec.visible=falls;
+ if(falls){const snowy=k.snow||(k.sleet&&Math.random()<.5);S.pmat.size=snowy?.5:.22;S.pmat.color.set(snowy?0xffffff:0xa9c8ea);S.pmat.opacity=snowy?.95:.7;
+  const r=(t[3]||0)*Math.PI/180,ws=Math.min(t[2]||0,12);S.w={speed:snowy?1.6:10,vx:-Math.sin(r)*ws*.8,vz:Math.cos(r)*ws*.8};
+  const share=Math.min(1,.25+p*.9+(k.heavy?.4:0));S.pgm.setDrawRange(0,Math.floor(S.pos.length/3*share))}
+ // aktivitet på banene i den valgte timen (nå = klokka nå)
+ const o=oslo(isNow?new Date():date);
+ for(const [rk,id] of [["Solbergbanen","lblBig"],["Lissos","lblSmall"]]){
+  const e=EV.find(e=>e.rink===rk&&e.date===o.date&&e.start&&e.start<=o.hm&&o.hm<(e.end||e.start));
+  const mode=e&&["Kamp","Trening","Publikum","Isprep","Annet"].includes(e.category)?e.category:null;
+  S.setMode(S.RK[rk],mode,mode?rk+e.date+e.start+mode:"none");
+  const el=$(id);el.innerHTML=`<i style="background:${mode?CATC[mode]:"#6c737a"}"></i>${esc(rk)}${mode?" · "+esc(mode==="Annet"?(e.title.length<22?e.title:"Skole/annet"):CATN[mode]):" · ledig"}`;
+ }
+}
+
+/* ---------- UI ---------- */
+function showWx(i){
+ const hs=hourly(),t=hs[i];if(!t)return;SEL=i;
+ $("wxIcon").innerHTML=icon(t[5]);$("wxTemp").textContent=`${Math.round(t[1])}°`;
+ $("wxTemp").style.color=t[1]<0?"#9fd0ff":"#ff9a8a";
+ $("wxDesc").textContent=descr(t[5]);
+ $("wxMeta").textContent=`${windTxt(t[2],t[3])} · ${t[6]?String(t[6]).replace(".",",")+" mm nedbør":"opphold"}`;
+ const o=oslo(new Date(t[0]+"Z"));$("wxWhen").textContent=i===0?"Solbergelva nå":`Solbergelva ${dayLabel(o.date).toLowerCase()} kl. ${o.hm}`;
+ for(const b of document.querySelectorAll(".hr"))b.setAttribute("aria-pressed",String(+b.dataset.i===i));
+ setScene(t,i===0);
+}
+function renderHours(){
+ const hs=hourly();
+ $("hours").innerHTML=hs.map((t,i)=>{const o=oslo(new Date(t[0]+"Z"));return `<button class="hr" data-i="${i}" aria-pressed="${i===SEL}"><span>${i===0?"Nå":o.hm.slice(0,2)}</span>${icon(t[5])}<b>${Math.round(t[1])}°</b><span class="p">${t[6]?String(t[6]).replace(".",","):""}</span></button>`}).join("");
+}
+function renderDays(){
+ const by={};for(const t of WX.ts){const d=new Date(t[0]+"Z"),o=oslo(d);(by[o.date]=by[o.date]||[]).push({t,h:o.h})}
+ const dates=Object.keys(by).sort().slice(0,7);
+ $("days").innerHTML=dates.map(d=>{const a=by[d],temps=a.map(x=>x.t[1]);const mid=a.reduce((b,x)=>Math.abs(x.h-13)<Math.abs(b.h-13)?x:b,a[0]);
+  const pr=a.reduce((s,x)=>s+(x.t[7]===1?(x.t[6]||0):(x.t[6]||0)),0);const sym=mid.t[5]||a.find(x=>x.t[5])?.t[5];
+  return `<div class="day"><span class="n">${esc(dayLabel(d))}</span>${icon(sym)}<span class="d">${esc(descr(sym))}</span><span class="t">${Math.round(Math.max(...temps))}° <span class="lo">/ ${Math.round(Math.min(...temps))}°</span></span><span class="pr">${pr>=.1?pr.toFixed(1).replace(".",",")+" mm":""}</span></div>`}).join("");
+ const up=new Date(WX.updated);$("wxSrc").textContent=`${WX.live?"Hentet direkte fra MET":"Lagret varsel"}, oppdatert ${oslo(up).hm} ${dayLabel(oslo(up).date).toLowerCase()}.`;
+}
+const CATC={Publikum:"#ffc018",Trening:"#e9e9e9",Kamp:"#f0303f",Annet:"#4fb3a9",Isprep:"#5b636b"};
+const CATT={Publikum:"#141618",Trening:"#141618",Kamp:"#fff",Annet:"#141618",Isprep:"#fff"};
+const CATN={Trening:"Trening",Kamp:"Kamp",Annet:"Annet",Publikum:"Publikumsgåing",Isprep:"Isprep"};
+function renderPublic(){
+ const now=oslo(new Date()),pubs=EV.filter(e=>e.category==="Publikum"&&e.start);
+ const fin=pubs.filter(e=>e.date>now.date||(e.date===now.date&&e.end>now.hm));
+ const open=fin.filter(e=>e.date===now.date&&e.start<=now.hm);
+ const pub=$("pub");
+ const slot=e=>`${e.start}–${e.end}`;
+ if(!EV.length){$("pubBig").textContent="Fant ikke istidene";return}
+ if(open.length){
+  pub.classList.remove("closed");
+  $("pubBig").textContent=open.length>1?"Åpent på begge banene nå":`Åpent på ${open[0].rink} nå`;
+  $("pubDet").textContent=open.map(e=>`${e.rink} til ${e.end}`).join(" og ");
+ }else{
+  pub.classList.add("closed");
+  const nx=fin[0];
+  $("pubBig").textContent="Ikke åpent for publikum nå";
+  if(nx){const same=fin.filter(e=>e.date===nx.date&&e.start===nx.start).map(e=>e.rink);
+   $("pubDet").textContent=`Neste: ${dayLabel(nx.date).toLowerCase()} kl. ${slot(nx)} på ${same.join(" og ")}`}
+  else $("pubDet").textContent="Ingen flere publikumstider i kalenderen ennå";
+ }
+ const td=pubs.filter(e=>e.date===now.date);
+ $("pubToday").innerHTML=td.length?["Solbergbanen","Lissos"].map(r=>{const l=td.filter(e=>e.rink===r);return l.length?`<b>${esc(r)} i dag</b>${l.map(e=>`<span class="slot${e.end<=now.hm?" past":""}">${esc(slot(e))}</span>`).join("")}`:""}).filter(Boolean).join("<br>"):`<b>I dag</b>Ingen publikumsgåing i dag`;
+ let h="";
+ for(let i=0;i<7;i++){const d=addDays(now.date,i);const inCal=EV.some(e=>e.date>=d);
+  const cell=r=>{const l=pubs.filter(e=>e.date===d&&e.rink===r);return `<div class="c">${l.length?l.map(e=>`<span class="s${d===now.date&&e.end<=now.hm?" past":""}">${esc(slot(e))}</span>`).join(""):`<span class="none">${inCal?"Ingen":"Ikke i kalenderen ennå"}</span>`}</div>`};
+  h+=`<div class="pw"><span class="n${i===0?" today":""}">${esc(dayLabel(d))}</span>${cell("Solbergbanen")}${cell("Lissos")}</div>`}
+ $("pubWeek").innerHTML=h;
+}
+function renderRinks(){
+ const now=oslo(new Date());
+ for(const [rk,id] of [["Solbergbanen","rBig"],["Lissos","rSmall"]]){
+  const list=EV.filter(e=>e.rink===rk&&e.start);
+  const cur=list.find(e=>e.date===now.date&&e.start<=now.hm&&now.hm<e.end);
+  const nxt=list.filter(e=>(e.date>now.date||(e.date===now.date&&e.start>now.hm))&&["Trening","Kamp","Annet"].includes(e.category)).slice(0,2);
+  const row=(k,e)=>{const who=e.teams.length?e.teams.join(", "):e.title;const det=[e.category==="Kamp"?e.details.filter(d=>!/^gard/i.test(d)&&!e.teams.some(t=>t.toLowerCase()===d.toLowerCase())).join(" – "):"",e.gard?"Gard "+e.gard:""].filter(Boolean).join(" · ");
+   return `<div class="row"><span class="k">${esc(k)}</span><div class="v"><b>${esc(k==="Nå"?`${e.start}–${e.end}`:`${dayLabel(e.date)} ${e.start}`)}</b><span><span class="tag" style="--c:${CATC[e.category]||"#5b636b"};--tc:${CATT[e.category]||"#fff"}">${esc(CATN[e.category]||e.category)}</span>${esc(who)}${det?" · "+esc(det):""}</span></div></div>`};
+  let h=cur?row("Nå",cur):`<div class="row"><span class="k">Nå</span><div class="v"><span>Ingen istid akkurat nå</span></div></div>`;
+  h+=nxt.map((e,i)=>row(i?"Så":"Neste",e)).join("");
+  if(!list.length)h=`<div class="row"><span class="k"></span><div class="v"><span>Fant ingen istider</span></div></div>`;
+  $(id).innerHTML=h;
+ }
+}
+
+$("hours").addEventListener("click",e=>{const b=e.target.closest(".hr");if(b)showWx(+b.dataset.i)});
+try{build()}catch(e){$("nogl").style.display="grid";$("cv").style.display="none"}
+
+Promise.allSettled([loadWeather(),fetch("schedule.json").then(r=>r.json())]).then(([w,s])=>{
+ if(s.status==="fulfilled")EV=(s.value.events||[]).map(e=>({...e,teams:e.teams||[],details:e.details||[]}));
+ renderRinks();renderPublic();
+ setInterval(()=>{renderRinks();renderPublic();if(SEL===0&&WX)showWx(0)},60000);
+ if(w.status==="fulfilled"&&w.value){WX=w.value;renderHours();renderDays();showWx(0)}
+ else{$("wxDesc").textContent="Fikk ikke hentet været";$("wxTemp").textContent="–"}
+});
+}
+</script>
+</body>
+</html>

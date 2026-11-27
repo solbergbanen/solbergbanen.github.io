@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solbergbanen istider</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap">
+<style>
+/* VOICE everyday: a club noticeboard parents check on the phone before driving to the rink
+   IDEA the printed ice-time sheet on the rink wall, turned into a list for your own team
+   PICTURE a band with the next ice time for the chosen team, large, over a red rink centre line; then the list with big hanging times
+   COLOUR Solberg Bandy club scheme: charcoal #141618, white text, logo gold #ffc018 for practice and highlights, red #f0303f for matches
+   TYPE Archivo 800-900 (close to the club site lettering) + Archivo for text
+   LAYOUT laptop: title row with filters, next-up band, then week strip and list; phone: title, next-up, filters, list */
+:root{color-scheme:dark;--bg:#141618;--ink:#ffffff;--soft:#a3a8ae;--line:#303133;--panel:#1b1d1f;--gold:#ffc018;--red:#f0303f;--ball:#f0303f;--blue:#ffc018;--green:#4fb3a9;--grey:#6c737a;--away:#e9e9e9}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:22px 0 10px}
+h1{font:800 clamp(32px,6vw,48px)/1.05 Archivo,sans-serif;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.sub{color:var(--soft);margin:4px 0 0;font-size:15px}
+.sub a{color:inherit}
+.nav{margin-bottom:8px}.nav a{color:var(--gold);font-weight:600;text-decoration:none;display:inline-block;padding:8px 0}.nav a:hover{text-decoration:underline}
+.next{position:relative;margin:16px 0 18px;border-radius:14px;background:var(--gold);color:#141618;padding:18px 20px 20px;overflow:hidden}
+.next::before{content:"";position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;background:rgba(20,22,24,.12)}
+.next::after{content:"";position:absolute;right:-60px;top:50%;width:200px;height:200px;margin-top:-100px;border-radius:50%;border:6px solid rgba(20,22,24,.12)}
+.next>*{position:relative}
+.next .lbl{font-weight:600;font-size:15px;opacity:.9}
+.next .big{font:800 clamp(40px,9vw,64px)/1 Archivo,sans-serif;margin:6px 0 4px;white-space:nowrap}
+.next .what{font-size:18px;font-weight:600}
+.next .meta{font-size:15px;opacity:.92}
+.controls{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
+select,input[type=search]{font:16px Archivo,sans-serif;height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink);width:100%}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.chip{font:600 15px Archivo,sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:hover{border-color:var(--soft)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:6px 0 0}
+.days{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:thin}
+.day{flex:none;font:600 14px Archivo,sans-serif;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:5px 10px;cursor:pointer;text-align:center;line-height:1.2;min-width:54px}
+.day b{display:block;font:800 20px Archivo,sans-serif}
+.day.today{border-color:var(--gold)}
+.day.empty{opacity:.4}
+.day .n{display:block;font-size:12px;color:var(--soft)}
+.list{padding:6px 0 40px}
+.date{font:800 22px Archivo,sans-serif;margin:22px 0 4px;padding-bottom:4px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:10px}
+.date span{font:500 14px Archivo,sans-serif;color:var(--soft);align-self:end}
+.date.is-today{border-color:var(--gold)}
+.ev{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ev.past{opacity:.5}
+.t{font:800 26px/1 Archivo,sans-serif;white-space:nowrap}
+.t small{display:block;font:500 14px Archivo,sans-serif;color:var(--soft);margin-top:4px}
+.ttl{font-weight:600;font-size:17px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.tag{font:600 13px Archivo,sans-serif;padding:2px 8px;border-radius:6px;color:var(--tc,#fff);background:var(--c);white-space:nowrap}
+.rink{font:500 13px Archivo,sans-serif;padding:1px 7px;border-radius:6px;border:1px solid var(--line);color:var(--soft);white-space:nowrap}
+.det{color:var(--soft);font-size:15px;margin-top:2px}
+.teams{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.teams button{font:600 13px Archivo,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:2px 8px;cursor:pointer;min-height:28px}
+.empty-state{padding:40px 0;color:var(--soft);text-align:center}
+.more{display:block;margin:18px auto 0;font:600 16px Archivo,sans-serif;height:44px;padding:0 20px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--soft);font-size:14px}
+footer a{color:inherit}
+@media(max-width:600px){.controls{grid-template-columns:minmax(0,1fr)}.ev{grid-template-columns:4.4em minmax(0,1fr);gap:4px 10px}.t{font-size:23px}}
+@media(prefers-reduced-motion:no-preference){.ev{animation:in .25s ease-out both}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<nav class="nav"><a href="index.html">← Forside med vær</a></nav>
+<h1>Istider på Solbergbanen</h1>
+<p class="sub">Publikumsgåing, treninger, kamper og bortekamper for Solberg SK bandy, hentet fra klubbens iskalender. <span id="src"></span></p>
+</header>
+
+<section class="next" id="next" aria-live="polite">
+<div class="lbl" id="nextLbl">Neste på isen</div>
+<div class="big" id="nextTime">…</div>
+<div class="what" id="nextWhat">Laster terminliste</div>
+<div class="meta" id="nextMeta"></div>
+</section>
+
+<div class="controls">
+<select id="team" aria-label="Velg lag"><option value="">Alle lag</option></select>
+<input id="q" type="search" placeholder="Søk, f.eks. Snarøya eller Gard 5" aria-label="Søk">
+</div>
+<div class="chips" id="cats" role="group" aria-label="Type"></div>
+<div class="chips" id="rinks" role="group" aria-label="Bane"></div>
+
+<div class="bar"><div class="days" id="days"></div></div>
+<main class="list" id="list"></main>
+
+<footer>
+<p>Kilde: <a href="https://solbergsk.no/bandy/treningstider-kamper-bandy">solbergsk.no – Treningstider og kamper bandy</a>. Tidene er lest automatisk fra regnearket; sluttider uten oppgitt varighet er anslått. Ved tvil gjelder klubbens egen kalender. «Gard» betyr garderobe.</p>
+</footer>
+</div>
+
+<script>
+{
+const CATS=[["Publikum","Publikumsgåing","var(--gold)",true,"#141618"],["Trening","Trening","#e9e9e9",true,"#141618"],["Kamp","Kamp","var(--red)",true,"#fff"],["Bortekamp","Bortekamp","#b02030",true,"#fff"],["Annet","Skole og annet","var(--green)",true,"#141618"],["Isprep","Isprep","#5b636b",false,"#fff"]];
+const catText=c=>(CATS.find(x=>x[0]===c)||[])[4]||"#fff";
+const RINKS=[["Solbergbanen","Solbergbanen"],["Lissos","Lissos (liten bane)"],["Borte","Borte"]];
+const WD=["søn","man","tir","ons","tor","fre","lør"];
+const MON=["jan","feb","mar","apr","mai","jun","jul","aug","sep","okt","nov","des"];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+let saved={};try{saved=JSON.parse(localStorage.getItem("ssk-filter2")||"{}")}catch(e){}
+const st={team:saved.team||"",q:"",cats:new Set(saved.cats||CATS.filter(c=>c[3]).map(c=>c[0])),rinks:new Set(saved.rinks||RINKS.map(r=>r[0])),past:false,limit:120};
+const save=()=>{try{localStorage.setItem("ssk-filter2",JSON.stringify({team:st.team,cats:[...st.cats],rinks:[...st.rinks]}))}catch(e){}};
+let EV=[];
+const pad=n=>String(n).padStart(2,"0");
+const now=new Date();
+const todayISO=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const nowHM=`${pad(now.getHours())}:${pad(now.getMinutes())}`;
+const dObj=iso=>{const [y,m,d]=iso.split("-").map(Number);return new Date(y,m-1,d)};
+const tomorrowISO=(()=>{const t=new Date(now);t.setDate(t.getDate()+1);return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`})();
+const dayName=iso=>iso===todayISO?"I dag":iso===tomorrowISO?"I morgen":null;
+const longDate=iso=>{const d=dObj(iso);return `${["Søndag","Mandag","Tirsdag","Onsdag","Torsdag","Fredag","Lørdag"][d.getDay()]} ${d.getDate()}. ${MON[d.getMonth()]}`};
+const isPast=e=>e.date<todayISO||(e.date===todayISO&&(e.end||e.start||"99")<nowHM&&e.start);
+const catColor=c=>(CATS.find(x=>x[0]===c)||[])[2]||"var(--grey)";
+const catName=c=>(CATS.find(x=>x[0]===c)||[])[1]||c;
+
+function matches(e,ignorePast){
+ if(st.team&&!e.teams.includes(st.team))return false;
+ if(!st.cats.has(e.category))return false;
+ if(!st.rinks.has(e.rink))return false;
+ if(st.q){const hay=(e.title+" "+e.details.join(" ")+" "+e.rink+" "+e.teams.join(" ")).toLowerCase();if(!st.q.toLowerCase().split(/\s+/).every(w=>hay.includes(w)))return false}
+ if(!ignorePast&&!st.past&&isPast(e))return false;
+ return true;
+}
+
+function chips(){
+ $("cats").innerHTML=CATS.map(c=>`<button class="chip" data-cat="${c[0]}" aria-pressed="${st.cats.has(c[0])}" style="--c:${c[2]}"><i></i>${c[1]}</button>`).join("");
+ $("rinks").innerHTML=RINKS.map(r=>`<button class="chip" data-rink="${r[0]}" aria-pressed="${st.rinks.has(r[0])}">${r[1]}</button>`).join("")+`<button class="chip" id="pastBtn" aria-pressed="${st.past}">Vis tidligere</button>`;
+}
+
+function renderNext(){
+ const cats=st.team?["Trening","Kamp","Bortekamp"]:["Publikum"];
+ const pool=EV.filter(e=>(!st.team||e.teams.includes(st.team))&&cats.includes(e.category)&&!isPast(e)&&(e.date>todayISO||e.start));
+ const pool2=pool.length?pool:EV.filter(e=>(!st.team||e.teams.includes(st.team))&&cats.includes(e.category)&&e.date>=todayISO);
+ const e=pool2[0];
+ $("nextLbl").textContent=st.team?`Neste for ${st.team}`:"Neste publikumsgåing";
+ if(!e){$("nextTime").textContent="–";$("nextWhat").textContent="Ingenting mer i kalenderen";$("nextMeta").textContent="";return}
+ const dn=dayName(e.date)||longDate(e.date);
+ $("nextTime").textContent=e.start?`${dn} ${e.start}`:dn;
+ const who=e.teams.length?e.teams.join(", "):"";
+ $("nextWhat").textContent=e.category==="Publikum"?`Publikumsgåing på ${e.rink}`:[catName(e.category)+(e.category==="Bortekamp"?":":""),e.category==="Bortekamp"?e.title:who].filter(Boolean).join(" ");
+ const extra=e.category==="Publikum"?(e.end?`Til ${e.end}`:""):e.category==="Bortekamp"?"":[e.rink,e.end?`til ${e.end}`:"",e.details.filter(d=>!e.teams.some(t=>d===t)).join(" · ")].filter(Boolean).join(" · ");
+ $("nextMeta").textContent=extra;
+}
+
+function renderDays(list){
+ const dates=[...new Set(EV.map(e=>e.date))].filter(d=>st.past||d>=todayISO);
+ const cnt={};list.forEach(e=>cnt[e.date]=(cnt[e.date]||0)+1);
+ $("days").innerHTML=dates.map(d=>{const o=dObj(d);return `<button class="day${d===todayISO?" today":""}${cnt[d]?"":" empty"}" data-day="${d}"><span>${WD[o.getDay()]}</span><b>${o.getDate()}</b><span class="n">${cnt[d]?cnt[d]+" stk":MON[o.getMonth()]}</span></button>`}).join("");
+}
+
+function renderList(){
+ const list=EV.filter(e=>matches(e));
+ renderDays(list);
+ renderNext();
+ if(!list.length){$("list").innerHTML=`<p class="empty-state">Ingen istider passer filteret. Prøv å velge flere typer eller «Alle lag».</p>`;return}
+ const shown=list.slice(0,st.limit);let html="",cur="";
+ for(const e of shown){
+  if(e.date!==cur){cur=e.date;const dn=dayName(e.date);html+=`<h2 class="date${e.date===todayISO?" is-today":""}" id="d-${e.date}">${esc(longDate(e.date))}<span>${dn?esc(dn):""}</span></h2>`}
+  const tm=e.start?`${esc(e.start)}<small>${e.end?"til "+esc(e.end):""}</small>`:`<small>borte</small>`;
+  const det=e.details.length?`<div class="det">${e.details.map(esc).join(" · ")}</div>`:"";
+  const tms=e.teams.length?`<div class="teams">${e.teams.map(t=>`<button data-team="${esc(t)}" title="Vis bare ${esc(t)}">${esc(t)}</button>`).join("")}</div>`:"";
+  html+=`<article class="ev${isPast(e)?" past":""}"><div class="t">${tm}</div><div><div class="ttl"><span class="tag" style="--c:${catColor(e.category)};--tc:${catText(e.category)}">${esc(catName(e.category))}</span>${esc(e.title)}${e.rink!=="Borte"?`<span class="rink">${esc(e.rink)}</span>`:""}</div>${det}${tms}</div></article>`;
+ }
+ if(list.length>shown.length)html+=`<button class="more" id="more">Vis flere (${list.length-shown.length} til)</button>`;
+ $("list").innerHTML=html;
+}
+
+function teamsSelect(){
+ const order=t=>{const m=t.match(/^([GJ])(\d{4})$/);return m?(m[1]==="G"?"1":"2")+m[2]:"0"+t};
+ const all=[...new Set(EV.flatMap(e=>e.teams))].sort((a,b)=>order(a).localeCompare(order(b)));
+ $("team").innerHTML=`<option value="">Alle lag</option>`+all.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join("");
+ if(!all.includes(st.team))st.team="";
+ $("team").value=st.team;
+}
+
+document.addEventListener("click",ev=>{
+ const b=ev.target.closest("button");if(!b)return;
+ if(b.dataset.cat){const c=b.dataset.cat;st.cats.has(c)?st.cats.delete(c):st.cats.add(c);b.setAttribute("aria-pressed",st.cats.has(c));save();st.limit=120;renderList()}
+ else if(b.dataset.rink){const r=b.dataset.rink;st.rinks.has(r)?st.rinks.delete(r):st.rinks.add(r);b.setAttribute("aria-pressed",st.rinks.has(r));save();renderList()}
+ else if(b.id==="pastBtn"){st.past=!st.past;b.setAttribute("aria-pressed",st.past);renderList()}
+ else if(b.id==="more"){st.limit+=200;renderList()}
+ else if(b.dataset.team){st.team=b.dataset.team;$("team").value=st.team;save();renderList();window.scrollTo({top:0,behavior:"smooth"})}
+ else if(b.dataset.day){const d=b.dataset.day;let el=$("d-"+d);if(!el&&!EV.some(e=>e.date===d&&matches(e)))return;if(!el){st.limit=5000;renderList();el=$("d-"+d)}el&&el.scrollIntoView({behavior:"smooth",block:"start"})}
+});
+$("team").addEventListener("change",e=>{st.team=e.target.value;save();st.limit=120;renderList()});
+$("q").addEventListener("input",e=>{st.q=e.target.value.trim();st.limit=120;renderList()});
+
+chips();
+fetch("schedule.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+ EV=(d.events||[]).map(e=>({...e,details:e.details||[],teams:e.teams||[]}));
+ const g=d.generated?new Date(d.generated):null;
+ $("src").textContent=g?`Oppdatert ${g.getDate()}. ${MON[g.getMonth()]} ${g.getFullYear()}.`:"";
+ teamsSelect();renderList();
+}).catch(err=>{$("nextWhat").textContent="Klarte ikke å laste terminlista";$("list").innerHTML=`<p class="empty-state">Fant ikke schedule.json (${esc(err.message)}).</p>`});
+}
+</script>
+</body>
+</html>

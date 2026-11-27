@@ -1,0 +1,54 @@
+name: Oppdater terminliste og publiser
+
+on:
+  schedule:
+    - cron: "15 3 * * *"   # hver natt ca. kl. 04/05 norsk tid
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install openpyxl==3.1.5
+      - name: Hent nyeste xlsx og lag schedule.json
+        run: |
+          python3 scripts/fetch_xlsx.py /tmp/kalender.xlsx
+          python3 scripts/parse_xlsx.py /tmp/kalender.xlsx > /tmp/schedule.json
+          python3 -c "import json;d=json.load(open('/tmp/schedule.json'));assert len(d['events'])>20, 'for få hendelser'"
+          cp /tmp/schedule.json site/schedule.json
+      - name: Lagre reservevarsel fra Yr
+        run: python3 scripts/fetch_weather.py site/weather.json || echo "Fikk ikke hentet vær, beholder gammel fil"
+      - name: Lagre endringer i repoet
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add site/schedule.json site/weather.json
+          git diff --cached --quiet || git commit -m "Oppdater terminliste fra klubbsiden" && git push || true
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
