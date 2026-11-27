@@ -169,7 +169,7 @@ function renderList(){
   const tm=e.start?`${esc(e.start)}<small>${e.end?"til "+esc(e.end):""}</small>`:`<small>borte</small>`;
   const det=e.details.length?`<div class="det">${e.details.map(esc).join(" · ")}</div>`:"";
   const tms=e.teams.length?`<div class="teams">${e.teams.map(t=>`<button data-team="${esc(t)}" title="Vis bare ${esc(t)}">${esc(t)}</button>`).join("")}</div>`:"";
-  html+=`<article class="ev${isPast(e)?" past":""}"><div class="t">${tm}</div><div><div class="ttl"><span class="tag" style="--c:${catColor(e.category)};--tc:${catText(e.category)}">${esc(catName(e.category))}</span>${esc(e.title)}${e.rink!=="Borte"?`<span class="rink">${esc(e.rink)}</span>`:""}</div>${det}${tms}</div></article>`;
+  html+=`<article class="ev${isPast(e)?" past":""}"><div class="t">${tm}</div><div><div class="ttl"><span class="tag" style="--c:${catColor(e.category)};--tc:${catText(e.category)}">${esc(catName(e.category))}</span>${/^(publikum|is ?prep)/i.test(e.title)?"":esc(e.title)}${e.rink!=="Borte"?`<span class="rink">${esc(e.rink)}</span>`:""}</div>${det}${tms}</div></article>`;
  }
  if(list.length>shown.length)html+=`<button class="more" id="more">Vis flere (${list.length-shown.length} til)</button>`;
  $("list").innerHTML=html;
