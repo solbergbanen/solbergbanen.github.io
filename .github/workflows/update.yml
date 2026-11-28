@@ -2,7 +2,7 @@ name: Oppdater terminliste og vær
 
 on:
   schedule:
-    - cron: "7 * * * *"   # hver time, 7 minutter over
+    - cron: "5 * * * *"   # hver time, 7 minutter over
   workflow_dispatch:
 
 permissions:
