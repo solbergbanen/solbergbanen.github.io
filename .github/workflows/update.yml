@@ -2,7 +2,7 @@ name: Oppdater terminliste og vær
 
 on:
   schedule:
-    - cron: "5 * * * *"   # hver time, 7 minutter over
+    - cron: "23,53 * * * *"   # to ganger i timen; minutter unna hel time fordi GitHub ofte dropper kjøringer da
   workflow_dispatch:
 
 permissions:
